@@ -1,9 +1,16 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import declarative_base, relationship
-
 
 Base = declarative_base()
 
@@ -78,6 +85,32 @@ class GameCompany(Base):
 
     game = relationship("Game", back_populates="game_companies")
     company = relationship("Company", back_populates="game_companies")
+
+
+class CompanyPerformance(Base):
+    __tablename__ = "company_performance"
+
+    company_id = Column(
+        Integer,
+        ForeignKey("companies.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    performance = Column(Integer, nullable=False)
+
+    company = relationship("Company")
+
+
+class StockPrice(Base):
+    __tablename__ = "stock_prices"
+
+    company_id = Column(
+        Integer,
+        ForeignKey("companies.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    price = Column(Integer, nullable=False)
+
+    company = relationship("Company")
 
 
 class Event(Base):

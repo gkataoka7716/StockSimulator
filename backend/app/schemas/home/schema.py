@@ -20,3 +20,19 @@ class RandomCompaniesResponse(BaseModel):
 	ランダムに選択した企業IDのレスポンスモデル
 	"""
 	companies_id: list[int]
+
+
+class CompanyPerformanceResponse(BaseModel):
+	"""
+	企業の業績と株価レスポンスモデル
+	"""
+	company_id: int
+	performance: int
+	stock_price: int
+
+
+class CompaniesPerformanceResponse(BaseModel):
+	"""
+	選択企業の業績と株価一覧レスポンスモデル
+	"""
+	companies: list[CompanyPerformanceResponse]

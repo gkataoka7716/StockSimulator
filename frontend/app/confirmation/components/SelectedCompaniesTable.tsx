@@ -1,4 +1,5 @@
 import type { Company } from "../../select/components/companyData";
+import PerformanceBadge from "../../components/PerformanceBadge";
 
 type SelectedCompaniesTableProps = {
   companies: Company[];
@@ -20,12 +21,15 @@ export default function SelectedCompaniesTable({
               企業名
             </th>
             <th scope="col" className="px-4 py-3 font-semibold">
-              銘柄コード
-            </th>
-            <th scope="col" className="px-4 py-3 font-semibold">
               業種
             </th>
-            <th scope="col" className="px-4 py-3 text-right font-semibold">
+            <th scope="col" className="px-4 py-3 font-semibold">
+              サブ業種
+            </th>
+            <th scope="col" className="px-4 py-3 font-semibold">
+              業績
+            </th>
+            <th scope="col" className="px-4 py-3 font-semibold">
               株価
             </th>
           </tr>
@@ -42,13 +46,14 @@ export default function SelectedCompaniesTable({
               <th scope="row" className="px-4 py-[15px] font-semibold">
                 {company.name}
               </th>
+              <td className="px-4 py-[15px] text-white">{company.industry}</td>
               <td className="px-4 py-[15px] text-white">
-                {company.ticker}
+                {company.subindustry}
+              </td>
+              <td className="px-4 py-[15px] font-semibold text-[#F5C451]">
+                <PerformanceBadge performance={company.performance} />
               </td>
               <td className="px-4 py-[15px] text-white">
-                {company.industry}
-              </td>
-              <td className="px-4 py-[15px] text-right font-medium tabular-nums">
                 ¥{company.price.toLocaleString("ja-JP")}
               </td>
             </tr>

@@ -2,8 +2,8 @@ import uuid
 
 from sqlalchemy.exc import IntegrityError
 
-from app.core.database import SessionLocal, engine
 from app.const.companies import COMPANIES
+from app.core.database import SessionLocal, engine
 from app.models.models import Base, Company, Game, GameCompany
 
 

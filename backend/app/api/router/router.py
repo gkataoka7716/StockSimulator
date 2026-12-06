@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from app.api.router.router_home import router_home
 from app.api.router.router_confirmation import router_confirmation
+from app.api.router.router_home import router_home
 
 router = APIRouter()
 router.include_router(router_home)

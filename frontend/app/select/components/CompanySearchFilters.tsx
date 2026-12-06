@@ -1,10 +1,9 @@
-import { industries } from "./companyData";
-
 type CompanySearchFiltersProps = {
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
   selectedIndustry: string;
   onIndustryChange: (industry: string) => void;
+  industries: string[];
 };
 
 export default function CompanySearchFilters({
@@ -12,6 +11,7 @@ export default function CompanySearchFilters({
   onSearchQueryChange,
   selectedIndustry,
   onIndustryChange,
+  industries,
 }: CompanySearchFiltersProps) {
   return (
     <section

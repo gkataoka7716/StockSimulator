@@ -1,8 +1,13 @@
 from fastapi import APIRouter, HTTPException
 
-from app.schemas.home.schema import CompaniesResponse, RandomCompaniesResponse
+from app.schemas.home.schema import (
+    CompaniesPerformanceResponse,
+    CompaniesResponse,
+    RandomCompaniesResponse,
+)
 from app.services.home.company_service import (
     get_companies_list,
+    get_performance_and_stock_prices,
     get_random_companies_ids,
 )
 
@@ -33,3 +38,21 @@ def get_random_companies(count: int = RANDOM_COUNT_DEFAULT) -> RandomCompaniesRe
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     return RandomCompaniesResponse(companies_id=companies_ids)
+
+# 会社の業績と株価の作成するエンドポイント
+@router_home.post(
+    "/companies/performance",
+    response_model=CompaniesPerformanceResponse,
+)
+def create_companies_performance(
+    companies: list[int],
+) -> CompaniesPerformanceResponse:
+	"""
+	選択した企業IDの業績と株価を作成するエンドポイント
+	"""
+	try:
+		company_performance_list = get_performance_and_stock_prices(companies)
+	except ValueError as exc:
+		raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+	return CompaniesPerformanceResponse(companies=company_performance_list)
