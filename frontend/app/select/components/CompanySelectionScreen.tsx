@@ -58,11 +58,10 @@ export default function CompanySelectionScreen() {
 
   function startGame() {
     const query = new URLSearchParams({
-      mode: "manual",
       companies: selectedIds.join(","),
     });
 
-    router.push(`/game?${query.toString()}`);
+    router.push(`/confirmation?${query.toString()}`);
   }
 
   return (
@@ -144,7 +143,7 @@ export default function CompanySelectionScreen() {
           onClick={startGame}
           disabled={selectedIds.length !== MAX_SELECTION}
         >
-          ゲーム開始
+          選択内容を確認
         </button>
       </footer>
     </main>
