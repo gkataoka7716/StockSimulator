@@ -1,0 +1,106 @@
+.panel {
+  min-width: 0;
+  border: 1px solid #124b81;
+  border-radius: 14px;
+  padding: 13px 13px 10px;
+  background: linear-gradient(145deg, rgb(5 26 55 / 97%), rgb(3 17 39 / 97%));
+  box-shadow: inset 0 0 18px rgb(0 117 255 / 6%);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 9px;
+  font-size: 15px;
+}
+
+.barsIcon {
+  color: #21a8ff;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stock {
+  display: flex;
+  min-height: 26px;
+  align-items: center;
+  gap: 9px;
+  color: #dce8f8;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.stock input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
+  accent-color: #168df1;
+  cursor: pointer;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.actions button {
+  flex: 1;
+  border: 1px solid #1685d1;
+  border-radius: 7px;
+  padding: 7px 4px;
+  background: #09284c;
+  color: #e4f1ff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.actions button:hover {
+  background: #0c3c6b;
+}
+
+.count,
+.srOnly {
+  color: #8ca9c8;
+  font-size: 10px;
+}
+
+.count {
+  display: block;
+  margin-top: 7px;
+  text-align: right;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+}

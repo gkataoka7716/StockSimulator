@@ -1,0 +1,96 @@
+.dashboard {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 14px 18px 34px;
+  background:
+    radial-gradient(ellipse at 72% 5%, rgb(0 111 255 / 24%), transparent 33%),
+    radial-gradient(ellipse at 83% 83%, rgb(0 81 208 / 22%), transparent 30%),
+    #020d20;
+  color: #e8f2ff;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(rgb(38 122 217 / 8%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(38 122 217 / 8%) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(to bottom, black, transparent 70%);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: min(1480px, 100%);
+  margin: 0 auto;
+}
+
+.chartLayout {
+  display: grid;
+  grid-template-columns: minmax(205px, 0.72fr) minmax(0, 3.28fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.bottomLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1.05fr) minmax(180px, 0.62fr);
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.continueCard {
+  display: flex;
+  min-height: 150px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #08a9ff;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #068bff, #064ac5);
+  box-shadow: 0 0 24px rgb(0 144 255 / 28%), inset 0 1px rgb(255 255 255 / 25%);
+  color: white;
+  font-size: 18px;
+  font-weight: 800;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 25%);
+}
+
+.playIcon {
+  width: 0;
+  height: 0;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-left: 19px solid white;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%));
+}
+
+@media (max-width: 900px) {
+  .bottomLayout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr);
+  }
+
+  .continueCard {
+    grid-column: 1 / -1;
+    min-height: 70px;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard {
+    padding: 12px 12px 24px;
+  }
+
+  .chartLayout,
+  .bottomLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .continueCard {
+    grid-column: auto;
+  }
+}
