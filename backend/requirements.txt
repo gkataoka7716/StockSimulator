@@ -1,3 +1,4 @@
 fastapi[all]
 httpx2
 pytest
+SQLAlchemy>=2.0,<3.0
