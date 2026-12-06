@@ -15,20 +15,16 @@ export default function ModeCard({
   description,
   href,
   actionLabel,
-  variant,
 }: ModeCardProps) {
-  const actionVariantClass =
-    variant === "random" ? "bg-[#0878e8]" : "bg-[#06b98e]";
-
   return (
-    <article className="grid grid-cols-[auto_1fr] items-start gap-4 rounded-2xl border border-[#dce3ee] bg-white p-6 shadow-[0_12px_32px_rgb(34_49_82_/_6%)]">
-      <span className="text-4xl leading-none" aria-hidden="true">{icon}</span>
+    <article className="grid grid-cols-[auto_1fr] items-start gap-4 rounded-2xl border border-[#F5C451] bg-black p-6">
+      <span className="text-4xl leading-none text-[#F5C451]" aria-hidden="true">{icon}</span>
       <div>
-        <h2 className="m-0 text-[21px]">{title}</h2>
-        <p className="mb-0 mt-[10px] leading-[1.7] text-[#788398]">{description}</p>
+        <h2 className="m-0 text-[21px] text-white">{title}</h2>
+        <p className="mb-0 mt-[10px] leading-[1.7] text-white">{description}</p>
       </div>
       <Link
-        className={`col-span-full rounded-full px-[18px] py-3 text-center font-bold text-white no-underline focus-visible:outline-[3px] focus-visible:outline-[#172033] focus-visible:outline-offset-[3px] ${actionVariantClass}`}
+        className="col-span-full rounded-full border border-[#F5C451] bg-[#F5C451] px-[18px] py-3 text-center font-bold text-black no-underline transition-colors hover:bg-black hover:text-[#F5C451] focus-visible:outline-[3px] focus-visible:outline-[#F5C451] focus-visible:outline-offset-[3px]"
         href={href}
       >
         {actionLabel}

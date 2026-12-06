@@ -1,15 +1,15 @@
 import type { Company } from "./companyData";
 
 const focusRingClass =
-  "focus-visible:[outline:3px_solid_#2563eb] focus-visible:outline-offset-[3px]";
+  "focus-visible:[outline:3px_solid_#F5C451] focus-visible:outline-offset-[3px]";
 const companyCardClass = [
-  "flex min-h-[188px] w-full flex-col items-stretch rounded-[12px] border border-[#e3e8f0] bg-white p-[13px] text-left text-[#172033]",
-  "transition-[border-color,background-color,box-shadow,transform] duration-[140ms] ease-[ease] enabled:hover:-translate-y-0.5 enabled:hover:border-[#93b4f7] enabled:hover:shadow-[0_8px_20px_rgba(34,49,82,0.08)]",
-  "disabled:cursor-not-allowed disabled:bg-[#f8f9fc] disabled:text-[#8791a3] disabled:opacity-[0.72] aria-pressed:border-[#2563eb] aria-pressed:bg-[#f2f7ff] aria-pressed:shadow-[inset_0_0_0_1px_#2563eb] motion-reduce:transition-none",
+  "flex min-h-[188px] w-full flex-col items-stretch rounded-[12px] border border-white bg-black p-[13px] text-left text-white",
+  "transition-[border-color,background-color,transform] duration-[140ms] ease-[ease] enabled:hover:-translate-y-0.5 enabled:hover:border-[#F5C451]",
+  "disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:border-[#F5C451] aria-pressed:bg-[#F5C451] aria-pressed:text-black motion-reduce:transition-none",
 ].join(" ");
 const selectionMarkClass = [
-  "grid h-[22px] w-[22px] flex-[0_0_auto] place-items-center rounded-full border border-[#dce3ee] text-[14px] text-[#647087]",
-  "data-[selected=true]:border-[#2563eb] data-[selected=true]:bg-[#2563eb] data-[selected=true]:text-white",
+  "grid h-[22px] w-[22px] flex-[0_0_auto] place-items-center rounded-full border border-white text-[14px] text-white",
+  "data-[selected=true]:border-black data-[selected=true]:bg-black data-[selected=true]:text-[#F5C451]",
 ].join(" ");
 
 type CompanyCardProps = {
@@ -34,7 +34,7 @@ export default function CompanyCard({
       disabled={isDisabled}
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-bold tracking-[0.05em] text-[#788398]">
+        <span className="text-[10px] font-bold tracking-[0.05em] text-white">
           {company.ticker}
         </span>
         <span
@@ -49,13 +49,13 @@ export default function CompanyCard({
       <span className="mt-2 text-[19px] font-bold tracking-[-0.03em]">
         ¥{company.price.toLocaleString("ja-JP")}
       </span>
-      <span className="mt-[7px] self-start rounded-full bg-[#f0f4fb] px-2 py-1 text-[10px] text-[#526179]">
+      <span className="mt-[7px] self-start rounded-full bg-[#F5C451] px-2 py-1 text-[10px] text-black">
         {company.industry}
       </span>
-      <span className="mt-auto grid gap-[5px] pt-[10px] text-[10px] leading-[1.5] text-[#788398]">
+      <span className="mt-auto grid gap-[5px] pt-[10px] text-[10px] leading-[1.5] text-white">
         <span>
           業績{" "}
-          <strong className="font-semibold text-[#172033]">
+          <strong className="font-semibold text-white">
             {company.trend}
           </strong>
         </span>

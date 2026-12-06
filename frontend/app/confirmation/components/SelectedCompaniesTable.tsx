@@ -12,7 +12,7 @@ export default function SelectedCompaniesTable({
       <table className="w-full min-w-[560px] border-collapse text-left text-[13px]">
         <caption className="sr-only">ゲームで使用する選択企業一覧</caption>
         <thead>
-          <tr className="border-b border-[#e3e8f0] bg-[#f7f9fc] text-[12px] text-[#647087]">
+          <tr className="border-b border-[#F5C451] bg-black text-[12px] text-[#F5C451]">
             <th scope="col" className="px-4 py-3 font-semibold">
               No.
             </th>
@@ -34,18 +34,18 @@ export default function SelectedCompaniesTable({
           {companies.map((company, index) => (
             <tr
               key={company.id}
-              className="border-b border-[#edf0f5] last:border-0"
+              className="border-b border-white last:border-0"
             >
-              <td className="px-4 py-[15px] text-[#788398]">
+              <td className="px-4 py-[15px] text-white">
                 {String(index + 1).padStart(2, "0")}
               </td>
               <th scope="row" className="px-4 py-[15px] font-semibold">
                 {company.name}
               </th>
-              <td className="px-4 py-[15px] text-[#647087]">
+              <td className="px-4 py-[15px] text-white">
                 {company.ticker}
               </td>
-              <td className="px-4 py-[15px] text-[#647087]">
+              <td className="px-4 py-[15px] text-white">
                 {company.industry}
               </td>
               <td className="px-4 py-[15px] text-right font-medium tabular-nums">

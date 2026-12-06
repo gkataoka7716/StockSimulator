@@ -25,7 +25,7 @@ export default function CompanySearchFilters({
           placeholder="企業名で検索"
           value={searchQuery}
           onChange={(event) => onSearchQueryChange(event.target.value)}
-          className="min-h-[46px] w-full rounded-[10px] border border-[#dfe5ef] bg-white px-[14px] text-[#172033] [font:inherit] focus:border-[#2563eb] focus:[outline:3px_solid_rgb(37_99_235_/_14%)]"
+          className="min-h-[46px] w-full rounded-[10px] border border-[#F5C451] bg-black px-[14px] text-white [font:inherit] focus:[outline:3px_solid_#F5C451]"
         />
       </label>
       <label>
@@ -33,7 +33,7 @@ export default function CompanySearchFilters({
         <select
           value={selectedIndustry}
           onChange={(event) => onIndustryChange(event.target.value)}
-          className="min-h-[46px] w-full rounded-[10px] border border-[#dfe5ef] bg-white px-[14px] text-[#172033] [font:inherit] focus:border-[#2563eb] focus:[outline:3px_solid_rgb(37_99_235_/_14%)]"
+          className="min-h-[46px] w-full rounded-[10px] border border-[#F5C451] bg-black px-[14px] text-white [font:inherit] focus:[outline:3px_solid_#F5C451]"
         >
           <option>すべての業種</option>
           {industries.map((industry) => (
