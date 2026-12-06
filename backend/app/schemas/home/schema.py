@@ -10,6 +10,13 @@ class CompanyResponse(BaseModel):
 
 class CompaniesResponse(BaseModel):
 	"""
-	企業100社の一覧を取得するレスポンスモデル
+	企業一覧を取得するレスポンスモデル
 	"""
 	companies: list[CompanyResponse]
+
+
+class RandomCompaniesResponse(BaseModel):
+	"""
+	ランダムに選択した企業IDのレスポンスモデル
+	"""
+	companies_id: list[int]

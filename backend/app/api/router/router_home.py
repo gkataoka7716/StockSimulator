@@ -1,15 +1,35 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
-from app.schemas.home.schema import CompaniesResponse
-from app.services.home.company_service import get_companies_list
+from app.schemas.home.schema import CompaniesResponse, RandomCompaniesResponse
+from app.services.home.company_service import (
+    get_companies_list,
+    get_random_companies_ids,
+)
 
 router_home = APIRouter(prefix="/api/v0/home", tags=["home"])
 
+RANDOM_COUNT_DEFAULT = 10
+
 
 # 企業100社の一覧取得
-@router_home.get("/companies", response_model=CompaniesResponse)
+@router_home.get("/companies/select", response_model=CompaniesResponse)
 def get_companies() -> CompaniesResponse:
     """
     企業100社の一覧を取得するエンドポイント
     """
-    return CompaniesResponse(companies=get_companies_list())
+    companies = get_companies_list()
+    return CompaniesResponse(companies=companies)
+
+
+# 企業一覧からランダムに企業IDを取得
+@router_home.get("/companies/random", response_model=RandomCompaniesResponse)
+def get_random_companies(count: int = RANDOM_COUNT_DEFAULT) -> RandomCompaniesResponse:
+    """
+    企業一覧から指定件数をランダムに取得するエンドポイント
+    """
+    try:
+        companies_ids = get_random_companies_ids(count)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return RandomCompaniesResponse(companies_id=companies_ids)
