@@ -146,8 +146,7 @@ export default function CompanySelectionScreen() {
         selectedSubindustry === ALL_SUBINDUSTRIES ||
         company.subindustry === selectedSubindustry;
       const matchesQuery =
-        query.length === 0 ||
-        company.name.toLocaleLowerCase().includes(query);
+        query.length === 0 || company.name.toLocaleLowerCase().includes(query);
       const matchesPrice =
         !invalidPriceRange &&
         (minPrice === null || company.price >= minPrice) &&
@@ -158,10 +157,8 @@ export default function CompanySelectionScreen() {
           selectedPerformances.includes(company.performance));
       const matchesSelection =
         selectionFilter === "all" ||
-        (selectionFilter === "selected" &&
-          selectedIds.includes(company.id)) ||
-        (selectionFilter === "unselected" &&
-          !selectedIds.includes(company.id));
+        (selectionFilter === "selected" && selectedIds.includes(company.id)) ||
+        (selectionFilter === "unselected" && !selectedIds.includes(company.id));
 
       return (
         matchesIndustry &&

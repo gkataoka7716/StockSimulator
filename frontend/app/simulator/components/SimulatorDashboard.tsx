@@ -18,7 +18,10 @@ export default function SimulatorDashboard() {
       <div className="relative z-[1] mx-auto w-full max-w-[1480px]">
         <DashboardHeader />
         <SummaryCards />
-        <section className="mt-[10px] grid grid-cols-[minmax(205px,0.72fr)_minmax(0,3.28fr)] gap-[10px] max-[640px]:grid-cols-[minmax(0,1fr)]" aria-label="株価チャート">
+        <section
+          className="mt-[10px] grid grid-cols-[minmax(205px,0.72fr)_minmax(0,3.28fr)] gap-[10px] max-[640px]:grid-cols-[minmax(0,1fr)]"
+          aria-label="株価チャート"
+        >
           <StockSelector
             visibleStocks={visibleStocks}
             onVisibleStocksChange={setVisibleStocks}
@@ -29,7 +32,10 @@ export default function SimulatorDashboard() {
             onShowIndexChange={setShowIndex}
           />
         </section>
-        <section className="mt-[10px] grid grid-cols-[minmax(0,1.7fr)_minmax(270px,1.05fr)_minmax(180px,0.62fr)] items-stretch gap-[10px] max-[900px]:grid-cols-[minmax(0,1.3fr)_minmax(260px,1fr)] max-[640px]:grid-cols-[minmax(0,1fr)]" aria-label="保有銘柄と市場情報">
+        <section
+          className="mt-[10px] grid grid-cols-[minmax(0,1.7fr)_minmax(270px,1.05fr)_minmax(180px,0.62fr)] items-stretch gap-[10px] max-[900px]:grid-cols-[minmax(0,1.3fr)_minmax(260px,1fr)] max-[640px]:grid-cols-[minmax(0,1fr)]"
+          aria-label="保有銘柄と市場情報"
+        >
           <HoldingsPanel />
           <MarketNews />
         </section>

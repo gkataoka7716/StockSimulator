@@ -8,16 +8,11 @@ from app.models.models import Base, Company, Game, GameCompany
 
 
 def _create_game_id() -> str:
-    """
-    8文字のゲームIDを生成する。
-    """
-    return uuid.uuid4().hex[:8].upper()
+    game_id = uuid.uuid4().hex[:8].upper()
+    return game_id
 
 
 def _save_db(game_id: str, companies: list[int]) -> bool:
-    """
-    ゲームと選択した企業10社をDBに保存する。
-    """
     if len(companies) != 10:
         raise ValueError("企業は10社選択してください")
     if len(set(companies)) != 10:
@@ -27,22 +22,30 @@ def _save_db(game_id: str, companies: list[int]) -> bool:
 
     with SessionLocal() as session:
         try:
-            existing_company_ids = {
-                company_id
-                for (company_id,) in session.query(Company.id).filter(
-                    Company.id.in_([int(company["id"]) for company in COMPANIES])
-                ).all()
-            }
-            session.add_all(
-                Company(
-                    id=int(company["id"]),
-                    name=str(company["name"]),
-                    industry=str(company["industry"]),
-                    subindustry=str(company["subindustry"]),
-                )
-                for company in COMPANIES
-                if int(company["id"]) not in existing_company_ids
-            )
+            company_ids: list[int] = []
+            for company in COMPANIES:
+                company_id = int(company["id"])
+                company_ids.append(company_id)
+
+            existing_company_ids: set[int] = set()
+            company_rows = session.query(Company.id).filter(
+                Company.id.in_(company_ids)
+            ).all()
+            for company_row in company_rows:
+                existing_company_ids.add(company_row.id)
+
+            companies_to_add: list[Company] = []
+            for company in COMPANIES:
+                company_id = int(company["id"])
+                if company_id not in existing_company_ids:
+                    company_model = Company(
+                        id=company_id,
+                        name=str(company["name"]),
+                        industry=str(company["industry"]),
+                        subindustry=str(company["subindustry"]),
+                    )
+                    companies_to_add.append(company_model)
+            session.add_all(companies_to_add)
             session.flush()
 
             company_rows = session.query(Company).filter(
@@ -59,12 +62,17 @@ def _save_db(game_id: str, companies: list[int]) -> bool:
             session.add(game)
             session.flush()
 
-            session.add_all(
-                GameCompany(game_id=game_id, company_id=company_id)
-                for company_id in companies
-            )
+            game_companies: list[GameCompany] = []
+            for company_id in companies:
+                game_company = GameCompany(
+                    game_id=game_id,
+                    company_id=company_id,
+                )
+                game_companies.append(game_company)
+            session.add_all(game_companies)
             session.commit()
-            return True
+            is_saved = True
+            return is_saved
         except IntegrityError:
             session.rollback()
             raise ValueError("ゲームIDが重複しています")
@@ -74,8 +82,6 @@ def _save_db(game_id: str, companies: list[int]) -> bool:
 
 
 def save_companies_to_db(companies: list[int]) -> bool:
-    """
-    選択した企業ID10社を保存し、新しいゲームを作成する。
-    """
     game_id = _create_game_id()
-    return _save_db(game_id, companies)
+    is_saved = _save_db(game_id, companies)
+    return is_saved

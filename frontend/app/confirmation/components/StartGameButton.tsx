@@ -8,9 +8,7 @@ type StartGameButtonProps = {
   companyIds: number[];
 };
 
-export default function StartGameButton({
-  companyIds,
-}: StartGameButtonProps) {
+export default function StartGameButton({ companyIds }: StartGameButtonProps) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");

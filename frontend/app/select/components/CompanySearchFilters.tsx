@@ -3,11 +3,7 @@
 import { useState } from "react";
 
 export type CompanySortOrder =
-  | "default"
-  | "price-desc"
-  | "price-asc"
-  | "performance-desc"
-  | "name-asc";
+  "default" | "price-desc" | "price-asc" | "performance-desc" | "name-asc";
 export type CompanySelectionFilter = "all" | "unselected" | "selected";
 
 type CompanySearchFiltersProps = {
@@ -154,9 +150,7 @@ export default function CompanySearchFilters({
                   step="1"
                   placeholder="最低価格"
                   value={minimumPrice}
-                  onChange={(event) =>
-                    onMinimumPriceChange(event.target.value)
-                  }
+                  onChange={(event) => onMinimumPriceChange(event.target.value)}
                   className={fieldClass}
                 />
               </label>
@@ -169,9 +163,7 @@ export default function CompanySearchFilters({
                   step="1"
                   placeholder="最高価格"
                   value={maximumPrice}
-                  onChange={(event) =>
-                    onMaximumPriceChange(event.target.value)
-                  }
+                  onChange={(event) => onMaximumPriceChange(event.target.value)}
                   className={fieldClass}
                 />
               </label>
