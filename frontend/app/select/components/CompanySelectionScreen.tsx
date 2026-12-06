@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import CompanyCard from "./CompanyCard";
-import CompanySearchFilters from "./CompanySearchFilters";
+import CompanySearchFilters, {
+  type CompanySelectionFilter,
+  type CompanySortOrder,
+} from "./CompanySearchFilters";
 import { MAX_SELECTION, type Company } from "./companyData";
 import SelectedCompaniesPanel from "./SelectedCompaniesPanel";
 import {
@@ -21,13 +24,32 @@ const PERFORMANCE_SYMBOLS: Record<number, string> = {
   4: "↓",
   5: "↓↓",
 };
+const PERFORMANCE_SORT_ORDER: Record<number, number> = {
+  5: 1,
+  1: 2,
+  2: 3,
+  3: 4,
+  4: 5,
+};
+const ALL_INDUSTRIES = "すべての業種";
+const ALL_SUBINDUSTRIES = "すべてのサブ業種";
 
 export default function CompanySelectionScreen() {
   const router = useRouter();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedIndustry, setSelectedIndustry] = useState("すべての業種");
+  const [selectedIndustry, setSelectedIndustry] = useState(ALL_INDUSTRIES);
+  const [selectedSubindustry, setSelectedSubindustry] =
+    useState(ALL_SUBINDUSTRIES);
+  const [minimumPrice, setMinimumPrice] = useState("");
+  const [maximumPrice, setMaximumPrice] = useState("");
+  const [selectedPerformances, setSelectedPerformances] = useState<number[]>(
+    [],
+  );
+  const [selectionFilter, setSelectionFilter] =
+    useState<CompanySelectionFilter>("all");
+  const [sortOrder, setSortOrder] = useState<CompanySortOrder>("default");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -87,27 +109,103 @@ export default function CompanySelectionScreen() {
     () => Array.from(new Set(companies.map((company) => company.industry))),
     [companies],
   );
+  const subindustries = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          companies
+            .filter(
+              (company) =>
+                selectedIndustry === ALL_INDUSTRIES ||
+                company.industry === selectedIndustry,
+            )
+            .map((company) => company.subindustry),
+        ),
+      ),
+    [companies, selectedIndustry],
+  );
 
   const selectedCompanies = useMemo(
     () => companies.filter((company) => selectedIds.includes(company.id)),
     [companies, selectedIds],
   );
+  const minPrice = minimumPrice === "" ? null : Number(minimumPrice);
+  const maxPrice = maximumPrice === "" ? null : Number(maximumPrice);
+  const invalidPriceRange =
+    (minPrice !== null && !Number.isFinite(minPrice)) ||
+    (maxPrice !== null && !Number.isFinite(maxPrice)) ||
+    (minPrice !== null && maxPrice !== null && minPrice > maxPrice);
   const filteredCompanies = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
 
-    return companies.filter((company) => {
+    const matchingCompanies = companies.filter((company) => {
       const matchesIndustry =
-        selectedIndustry === "すべての業種" ||
+        selectedIndustry === ALL_INDUSTRIES ||
         company.industry === selectedIndustry;
+      const matchesSubindustry =
+        selectedSubindustry === ALL_SUBINDUSTRIES ||
+        company.subindustry === selectedSubindustry;
       const matchesQuery =
         query.length === 0 ||
-        [company.name, company.ticker, company.industry].some((value) =>
-          value.toLocaleLowerCase().includes(query),
-        );
+        company.name.toLocaleLowerCase().includes(query);
+      const matchesPrice =
+        !invalidPriceRange &&
+        (minPrice === null || company.price >= minPrice) &&
+        (maxPrice === null || company.price <= maxPrice);
+      const matchesPerformance =
+        selectedPerformances.length === 0 ||
+        (company.performance !== null &&
+          selectedPerformances.includes(company.performance));
+      const matchesSelection =
+        selectionFilter === "all" ||
+        (selectionFilter === "selected" &&
+          selectedIds.includes(company.id)) ||
+        (selectionFilter === "unselected" &&
+          !selectedIds.includes(company.id));
 
-      return matchesIndustry && matchesQuery;
+      return (
+        matchesIndustry &&
+        matchesSubindustry &&
+        matchesQuery &&
+        matchesPrice &&
+        matchesPerformance &&
+        matchesSelection
+      );
     });
-  }, [companies, searchQuery, selectedIndustry]);
+    switch (sortOrder) {
+      case "price-desc":
+        matchingCompanies.sort((first, second) => second.price - first.price);
+        break;
+      case "price-asc":
+        matchingCompanies.sort((first, second) => first.price - second.price);
+        break;
+      case "performance-desc":
+        matchingCompanies.sort(
+          (first, second) =>
+            (PERFORMANCE_SORT_ORDER[first.performance ?? 0] ?? Infinity) -
+            (PERFORMANCE_SORT_ORDER[second.performance ?? 0] ?? Infinity),
+        );
+        break;
+      case "name-asc":
+        matchingCompanies.sort((first, second) =>
+          first.name.localeCompare(second.name, "ja-JP"),
+        );
+        break;
+    }
+    return matchingCompanies;
+  }, [
+    companies,
+    invalidPriceRange,
+    maxPrice,
+    minPrice,
+    searchQuery,
+    selectedIds,
+    selectedIndustry,
+    selectedPerformances,
+    selectedSubindustry,
+    selectionFilter,
+    sortOrder,
+  ]);
 
   function toggleCompany(companyId: number) {
     setSelectedIds((currentIds) => {
@@ -156,8 +254,34 @@ export default function CompanySelectionScreen() {
         searchQuery={searchQuery}
         onSearchQueryChange={setSearchQuery}
         selectedIndustry={selectedIndustry}
-        onIndustryChange={setSelectedIndustry}
+        onIndustryChange={(industry) => {
+          setSelectedIndustry(industry);
+          setSelectedSubindustry(ALL_SUBINDUSTRIES);
+        }}
         industries={industries}
+        selectedSubindustry={selectedSubindustry}
+        onSubindustryChange={setSelectedSubindustry}
+        subindustries={subindustries}
+        minimumPrice={minimumPrice}
+        onMinimumPriceChange={setMinimumPrice}
+        maximumPrice={maximumPrice}
+        onMaximumPriceChange={setMaximumPrice}
+        selectedPerformances={selectedPerformances}
+        onPerformancesChange={setSelectedPerformances}
+        selectionFilter={selectionFilter}
+        onSelectionFilterChange={setSelectionFilter}
+        sortOrder={sortOrder}
+        onSortOrderChange={setSortOrder}
+        onClear={() => {
+          setSearchQuery("");
+          setSelectedIndustry(ALL_INDUSTRIES);
+          setSelectedSubindustry(ALL_SUBINDUSTRIES);
+          setMinimumPrice("");
+          setMaximumPrice("");
+          setSelectedPerformances([]);
+          setSelectionFilter("all");
+          setSortOrder("default");
+        }}
       />
 
       <SelectedCompaniesPanel
@@ -171,9 +295,14 @@ export default function CompanySelectionScreen() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="m-0 text-[16px]">企業一覧</h2>
           <span className="text-[12px] text-white">
-            {filteredCompanies.length} 社
+            検索結果：{filteredCompanies.length} 社
           </span>
         </div>
+        {invalidPriceRange && (
+          <p className="mb-3 mt-0 text-[12px] text-[#F5C451]" role="alert">
+            株価の範囲を正しく入力してください。
+          </p>
+        )}
         {loading ? (
           <p className="m-0 rounded-[12px] border border-[#F5C451] px-4 py-9 text-center text-[13px]">
             企業一覧を読み込んでいます...
