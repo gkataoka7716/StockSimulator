@@ -10,7 +10,7 @@ import SimulationEndModal from "./SimulationEndModal";
 import {
   initialVisibleStocks,
   initialNetAssets,
-  stocks as stockTemplates,
+  STOCK_COLORS,
   type Stock,
 } from "./simulatorData";
 import {
@@ -180,17 +180,16 @@ export default function SimulatorDashboard({
         );
         const stocks = companyIds.map((companyId, index) => {
           const company = companiesById.get(companyId);
-          const template = stockTemplates[index];
-          if (company === undefined || template === undefined) {
+          if (company === undefined) {
             throw new Error("選択した企業情報を読み込めませんでした。");
           }
           return {
-            ...template,
             id: String(company.id),
             name: company.name,
             initialPrice: 0,
             price: 0,
             change: 0,
+            color: STOCK_COLORS[index] ?? "#FFFFFF",
             chart: [],
           };
         });
