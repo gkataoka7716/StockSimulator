@@ -1,11 +1,13 @@
-import { stocks } from "./simulatorData";
+import type { Stock } from "./simulatorData";
 
 type StockSelectorProps = {
+  stocks: Stock[];
   visibleStocks: string[];
   onVisibleStocksChange: (ids: string[]) => void;
 };
 
 export default function StockSelector({
+  stocks,
   visibleStocks,
   onVisibleStocksChange,
 }: StockSelectorProps) {

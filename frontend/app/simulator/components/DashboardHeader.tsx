@@ -1,4 +1,15 @@
-export default function DashboardHeader() {
+type DashboardHeaderProps = {
+  remainingSeconds: number;
+};
+
+export default function DashboardHeader({
+  remainingSeconds,
+}: DashboardHeaderProps) {
+  const minutes = Math.floor(remainingSeconds / 60)
+    .toString()
+    .padStart(2, "0");
+  const seconds = (remainingSeconds % 60).toString().padStart(2, "0");
+
   return (
     <header className="mx-1 mb-[10px] flex min-h-12 items-center justify-between gap-4 max-[480px]:items-start">
       <h1 className="m-0 flex items-center gap-3 text-[clamp(20px,3vw,31px)] font-extrabold italic tracking-[-0.04em] text-white max-[480px]:gap-[6px] max-[480px]:text-[18px]">
@@ -24,9 +35,13 @@ export default function DashboardHeader() {
           <path d="M12 6.5V12l4 2.5" />
         </svg>
         <span>残り時間</span>
-        <strong className="text-[19px] text-white tabular-nums max-[480px]:text-[15px]">
-          06:42
-        </strong>
+        <time
+          className="text-[19px] text-white tabular-nums max-[480px]:text-[15px]"
+          dateTime={`PT${remainingSeconds}S`}
+          aria-label={`残り時間 ${minutes}分${seconds}秒`}
+        >
+          {minutes}:{seconds}
+        </time>
       </div>
     </header>
   );

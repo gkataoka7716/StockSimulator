@@ -1,6 +1,16 @@
+import { portfolioSummary } from "./simulatorData";
+
 const metrics = [
-  { label: "総資産", value: "¥1,048,750", icon: "coins" },
-  { label: "損益", value: "+¥48,750", icon: "trend" },
+  {
+    label: "総資産",
+    value: `¥${portfolioSummary.netAssets.toLocaleString("ja-JP")}`,
+    icon: "coins",
+  },
+  {
+    label: "損益",
+    value: `${portfolioSummary.profitLoss > 0 ? "+" : portfolioSummary.profitLoss < 0 ? "-" : ""}¥${Math.abs(portfolioSummary.profitLoss).toLocaleString("ja-JP")}`,
+    icon: "trend",
+  },
 ];
 
 export default function SummaryCards() {

@@ -1,6 +1,10 @@
-import { stocks } from "./simulatorData";
+import type { Stock } from "./simulatorData";
 
-export default function HoldingsPanel() {
+type HoldingsPanelProps = {
+  stocks: Stock[];
+};
+
+export default function HoldingsPanel({ stocks }: HoldingsPanelProps) {
   return (
     <section className="min-w-0 rounded-[14px] border border-[#F5C451] bg-black px-[14px] py-3">
       <h2 className="mb-[9px] mt-0 text-[15px]">

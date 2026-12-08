@@ -90,14 +90,12 @@ export const stocks: Stock[] = [
   },
 ];
 
-export const initialVisibleStocks = [
-  "future-ai",
-  "technova",
-  "global-energy",
-  "food-plus",
-  "star-build",
-  "alpha-systems",
-];
+export const initialVisibleStocks: string[] = [];
+
+export const portfolioSummary = {
+  netAssets: 1_000_000,
+  profitLoss: 0,
+};
 
 export const news = [
   {

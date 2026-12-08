@@ -1,6 +1,7 @@
-import { indexChart, stocks } from "./simulatorData";
+import { indexChart, type Stock } from "./simulatorData";
 
 type PerformanceChartProps = {
+  stocks: Stock[];
   visibleStocks: string[];
   showIndex: boolean;
   onShowIndexChange: (visible: boolean) => void;
@@ -76,8 +77,9 @@ function ChartArea() {
 }
 
 function StockSeries({
+  stocks,
   visibleStocks,
-}: Pick<PerformanceChartProps, "visibleStocks">) {
+}: Pick<PerformanceChartProps, "stocks" | "visibleStocks">) {
   const visibleSeries = stocks.filter((stock) =>
     visibleStocks.includes(stock.id),
   );
@@ -140,6 +142,7 @@ function IndexSeries() {
 }
 
 export default function PerformanceChart({
+  stocks,
   visibleStocks,
   showIndex,
   onShowIndexChange,
@@ -174,7 +177,7 @@ export default function PerformanceChart({
             >
               ✓
             </span>
-            個別銘柄（選択中 {visibleStocks.length}/10）
+            個別銘柄（選択中 {visibleStocks.length}/{stocks.length}）
           </span>
         </div>
       </div>
@@ -193,7 +196,7 @@ export default function PerformanceChart({
           </defs>
           <ChartGrid />
           <ChartArea />
-          <StockSeries visibleStocks={visibleStocks} />
+          <StockSeries stocks={stocks} visibleStocks={visibleStocks} />
           {showIndex && <IndexSeries />}
         </svg>
       </div>
