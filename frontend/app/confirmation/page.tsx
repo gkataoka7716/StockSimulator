@@ -1,9 +1,13 @@
 import Link from "next/link";
-import {
-  companies as allCompanies,
-  MAX_SELECTION,
-} from "../select/components/companyData";
+import { MAX_SELECTION, type Company } from "../select/components/companyData";
 import SelectedCompaniesTable from "./components/SelectedCompaniesTable";
+import StartGameButton from "./components/StartGameButton";
+import {
+  createCompaniesPerformance,
+  getCompanies,
+  getRandomCompanies,
+  type CompanyPerformance,
+} from "../hooks/useStockApi";
 
 type ConfirmationPageProps = {
   searchParams: Promise<{ mode?: string; companies?: string }>;
@@ -17,17 +21,65 @@ export default async function ConfirmationPage({
 }: ConfirmationPageProps) {
   const { mode: modeParam, companies: companyIdsParam } = await searchParams;
   const mode = modeParam === "random" ? "random" : "manual";
-  const shuffledCompanyIds =
-    mode === "random"
-      ? [...allCompanies]
-          .sort(() => Math.random() - 0.5)
-          .slice(0, MAX_SELECTION)
-          .map((company) => company.id)
-      : [];
+  let apiError = "";
+  let apiCompanies: Awaited<ReturnType<typeof getCompanies>> = [];
+  let shuffledCompanyIds: number[] = [];
+  let companyPerformanceList: CompanyPerformance[] = [];
+  try {
+    [apiCompanies, shuffledCompanyIds] = await Promise.all([
+      getCompanies(),
+      mode === "random"
+        ? getRandomCompanies(MAX_SELECTION)
+        : Promise.resolve([]),
+    ]);
+    const companyIds =
+      mode === "random"
+        ? shuffledCompanyIds
+        : (companyIdsParam?.split(",").map(Number).filter(Number.isInteger) ??
+          []);
+    if (
+      companyIds.length === MAX_SELECTION &&
+      new Set(companyIds).size === MAX_SELECTION
+    ) {
+      companyPerformanceList = await createCompaniesPerformance(companyIds);
+    }
+  } catch (error) {
+    apiError =
+      error instanceof Error
+        ? error.message
+        : "企業情報を取得できませんでした。";
+  }
+  const performanceByCompanyId = new Map(
+    companyPerformanceList.map((companyPerformance) => [
+      companyPerformance.company_id,
+      companyPerformance,
+    ]),
+  );
+  const performanceSymbols: Record<number, string> = {
+    1: "↑↑",
+    2: "↑",
+    3: "→",
+    4: "↓",
+    5: "↓↓",
+  };
+  const allCompanies: Company[] = apiCompanies.map((company) => ({
+    id: company.id,
+    ticker: `SEC-${String(company.id).padStart(3, "0")}`,
+    name: company.name,
+    industry: company.industry,
+    subindustry: company.subindustry,
+    price: performanceByCompanyId.get(company.id)?.stock_price ?? 0,
+    trend:
+      performanceSymbols[
+        performanceByCompanyId.get(company.id)?.performance ?? 0
+      ] ?? "未生成",
+    performance: performanceByCompanyId.get(company.id)?.performance ?? null,
+  }));
   const companyIds =
     mode === "random"
       ? shuffledCompanyIds
-      : companyIdsParam?.split(",").filter(Boolean) ?? [];
+      : (companyIdsParam?.split(",").map(Number).filter(Number.isInteger) ??
+        []);
   const companiesById = new Map(
     allCompanies.map((company) => [company.id, company]),
   );
@@ -39,10 +91,6 @@ export default async function ConfirmationPage({
   const companies = hasValidSelection
     ? selectedCompanies.filter((company) => company !== undefined)
     : [];
-  const gameQuery = new URLSearchParams({
-    mode,
-    companies: companyIds.join(","),
-  });
 
   return (
     <main className="mx-auto w-[calc(100%-48px)] max-w-[960px] pb-14 pt-[34px] max-[560px]:w-[calc(100%-32px)] max-[560px]:pt-6">
@@ -65,6 +113,15 @@ export default async function ConfirmationPage({
         </p>
       </header>
 
+      {apiError ? (
+        <p
+          className="mb-5 rounded-[12px] border border-[#F5C451] px-4 py-3 text-[13px] text-[#F5C451]"
+          role="alert"
+        >
+          {apiError}
+        </p>
+      ) : null}
+
       {hasValidSelection ? (
         <>
           <section className="overflow-hidden rounded-[14px] border border-[#F5C451] bg-black">
@@ -81,12 +138,7 @@ export default async function ConfirmationPage({
             <p className="m-0 text-[13px] text-white">
               選択した10社でゲームを開始します。
             </p>
-            <Link
-              className={`${focusRingClass} inline-flex min-h-11 min-w-[170px] items-center justify-center rounded-[9px] border border-[#F5C451] bg-[#F5C451] px-[18px] py-3 text-center text-[14px] font-bold text-black no-underline hover:bg-black hover:text-[#F5C451] max-[560px]:w-full`}
-              href={`/simulator?${gameQuery.toString()}`}
-            >
-              ゲーム開始
-            </Link>
+            <StartGameButton companyIds={companyIds} />
           </footer>
         </>
       ) : (

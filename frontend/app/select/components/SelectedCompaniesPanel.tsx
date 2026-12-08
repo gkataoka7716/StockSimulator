@@ -7,7 +7,7 @@ type SelectedCompaniesPanelProps = {
   companies: Company[];
   selectedCount: number;
   maxSelection: number;
-  onRemove: (companyId: string) => void;
+  onRemove: (companyId: number) => void;
 };
 
 export default function SelectedCompaniesPanel({

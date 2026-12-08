@@ -18,7 +18,9 @@ export default function ModeCard({
 }: ModeCardProps) {
   return (
     <article className="grid grid-cols-[auto_1fr] items-start gap-4 rounded-2xl border border-[#F5C451] bg-black p-6">
-      <span className="text-4xl leading-none text-[#F5C451]" aria-hidden="true">{icon}</span>
+      <span className="text-4xl leading-none text-[#F5C451]" aria-hidden="true">
+        {icon}
+      </span>
       <div>
         <h2 className="m-0 text-[21px] text-white">{title}</h2>
         <p className="mb-0 mt-[10px] leading-[1.7] text-white">{description}</p>

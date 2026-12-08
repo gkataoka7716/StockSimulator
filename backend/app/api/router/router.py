@@ -1,15 +1,17 @@
 from fastapi import APIRouter
 
+from app.api.router.router_confirmation import router_confirmation
+from app.api.router.router_game import router_game
+from app.api.router.router_home import router_home
 
 router = APIRouter()
+router.include_router(router_home)
+router.include_router(router_confirmation)
+router.include_router(router_game)
 
 
 @router.get("/health", tags=["health"])
 async def health_check() -> dict[str, str]:
-    return {"status": "ok"}
-
-# 企業100社の一覧取得
-@router.get("/companies", tags=["companies"], response_model=companiesResponse)
-async def get_companies():
-    pass
+    response = {"status": "ok"}
+    return response
 

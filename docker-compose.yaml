@@ -1,7 +1,6 @@
 services:
   db:
     image: postgres:16
-    container_name: myapp-db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -17,9 +16,9 @@ services:
       retries: 10
 
   backend:
+    image: stock-simulator-backend
     build:
       context: ./backend
-    container_name: myapp-backend
     environment:
       DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/myapp
     ports:

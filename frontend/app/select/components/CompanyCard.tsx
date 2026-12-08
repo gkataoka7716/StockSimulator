@@ -1,4 +1,5 @@
 import type { Company } from "./companyData";
+import PerformanceBadge from "../../components/PerformanceBadge";
 
 const focusRingClass =
   "focus-visible:[outline:3px_solid_#F5C451] focus-visible:outline-offset-[3px]";
@@ -16,7 +17,7 @@ type CompanyCardProps = {
   company: Company;
   isSelected: boolean;
   isDisabled: boolean;
-  onToggle: (companyId: string) => void;
+  onToggle: (companyId: number) => void;
 };
 
 export default function CompanyCard({
@@ -34,8 +35,8 @@ export default function CompanyCard({
       disabled={isDisabled}
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-bold tracking-[0.05em] text-white">
-          {company.ticker}
+        <span className="text-[10px] font-bold leading-[1.5] text-white">
+          {company.industry}/{company.subindustry}
         </span>
         <span
           className={selectionMarkClass}
@@ -49,19 +50,8 @@ export default function CompanyCard({
       <span className="mt-2 text-[19px] font-bold tracking-[-0.03em]">
         ¥{company.price.toLocaleString("ja-JP")}
       </span>
-      <span className="mt-[7px] self-start rounded-full bg-[#F5C451] px-2 py-1 text-[10px] text-black">
-        {company.industry}
-      </span>
       <span className="mt-auto grid gap-[5px] pt-[10px] text-[10px] leading-[1.5] text-white">
-        <span>
-          業績{" "}
-          <strong className="font-semibold text-white">
-            {company.trend}
-          </strong>
-        </span>
-        <span className="overflow-hidden text-ellipsis whitespace-nowrap">
-          {company.news}
-        </span>
+        <PerformanceBadge performance={company.performance} />
       </span>
     </button>
   );
