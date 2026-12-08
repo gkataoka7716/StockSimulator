@@ -196,7 +196,7 @@ export default function PerformanceChart({
       (plotBottom - plotTop);
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-[14px] border border-[#F5C451] bg-black px-[14px] pb-2 pt-3 max-[640px]:px-[9px] max-[640px]:pb-[7px] max-[640px]:pt-[11px]">
+    <section className="h-[350px] min-w-0 overflow-hidden rounded-[14px] border border-[#F5C451] bg-black px-[14px] pb-2 pt-3 max-[640px]:h-[260px] max-[640px]:px-[9px] max-[640px]:pb-[7px] max-[640px]:pt-[11px]">
       <div className="flex min-h-[31px] items-center justify-between gap-[14px] max-[900px]:items-start max-[900px]:flex-col max-[900px]:gap-2">
         <h2 className="m-0 whitespace-nowrap text-[15px] max-[640px]:text-[13px]">
           <span
@@ -229,9 +229,9 @@ export default function PerformanceChart({
           </span>
         </div>
       </div>
-      <div className="mt-[5px] w-full max-[640px]:w-[680px] max-[640px]:max-w-full max-[640px]:overflow-x-auto">
+      <div className="mt-[5px] h-[290px] w-full max-[640px]:h-[205px] max-[640px]:w-full max-[640px]:overflow-hidden">
         <svg
-          className="block min-h-[190px] w-full overflow-visible max-[640px]:min-w-[650px]"
+          className="block h-full w-full overflow-visible"
           viewBox="0 0 830 340"
           role="img"
           aria-label="S&P 10と選択した銘柄の株価推移"
