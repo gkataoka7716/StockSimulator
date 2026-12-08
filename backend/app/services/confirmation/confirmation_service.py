@@ -5,7 +5,14 @@ from sqlalchemy.exc import IntegrityError
 
 from app.const.companies import COMPANIES
 from app.core.database import SessionLocal, engine
-from app.models.models import Base, Company, Game, GameCompany, GameStockPrice, StockPrice
+from app.models.models import (
+    Base,
+    Company,
+    Game,
+    GameCompany,
+    GameStockPrice,
+    StockPrice,
+)
 from app.services.home.company_service import get_performance_and_stock_prices
 
 

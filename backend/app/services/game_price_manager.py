@@ -2,12 +2,13 @@ import asyncio
 import random
 import time
 from collections import defaultdict
-from typing import Any
 
 from app.core.database import SessionLocal
 from app.models.models import Company, GameCompany
 from app.services.game_service import (
     end_game as mark_game_ended,
+)
+from app.services.game_service import (
     get_game_price_history,
     update_game_stock_prices,
 )
@@ -23,11 +24,15 @@ EVENT_DURATION_SECONDS = 30
 class GamePriceManager:
     def __init__(self) -> None:
         self._tasks: dict[str, asyncio.Task[None]] = {}
-        self._subscribers: dict[str, set[asyncio.Queue[dict[str, Any]]]] = (
-            defaultdict(set)
-        )
+        self._subscribers: dict[
+            str,
+            set[asyncio.Queue[dict[str, object]]],
+        ] = defaultdict(set)
         self._next_event_elapsed: dict[str, int] = {}
-        self._active_events: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        self._active_events: dict[
+            str,
+            list[dict[str, object]],
+        ] = defaultdict(list)
 
     async def start_game(self, game_id: str) -> None:
         existing_task = self._tasks.get(game_id)
@@ -55,15 +60,15 @@ class GamePriceManager:
             await asyncio.gather(task, return_exceptions=True)
         self._publish(game_id, {"type": "ended"})
 
-    def subscribe(self, game_id: str) -> asyncio.Queue[dict[str, Any]]:
-        queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
+    def subscribe(self, game_id: str) -> asyncio.Queue[dict[str, object]]:
+        queue: asyncio.Queue[dict[str, object]] = asyncio.Queue()
         self._subscribers[game_id].add(queue)
         return queue
 
     def unsubscribe(
         self,
         game_id: str,
-        queue: asyncio.Queue[dict[str, Any]],
+        queue: asyncio.Queue[dict[str, object]],
     ) -> None:
         game_subscribers = self._subscribers.get(game_id)
         if game_subscribers is None:
@@ -91,12 +96,14 @@ class GamePriceManager:
                     break
 
                 elapsed_seconds = int(elapsed)
-                active_events = [
-                    event
-                    for event in self._active_events[game_id]
-                    if elapsed_seconds
-                    < int(event["elapsed_seconds"]) + EVENT_DURATION_SECONDS
-                ]
+                active_events: list[dict[str, object]] = []
+                for event in self._active_events[game_id]:
+                    event_elapsed_seconds = int(event["elapsed_seconds"])
+                    if (
+                        elapsed_seconds
+                        < event_elapsed_seconds + EVENT_DURATION_SECONDS
+                    ):
+                        active_events.append(event)
                 self._active_events[game_id] = active_events
 
                 market_event = None
@@ -136,7 +143,7 @@ class GamePriceManager:
         self,
         game_id: str,
         elapsed_seconds: int,
-    ) -> dict[str, Any]:
+    ) -> dict[str, object]:
         with SessionLocal() as session:
             company_rows = (
                 session.query(Company)
@@ -181,7 +188,7 @@ class GamePriceManager:
             }
             category = "懸念材料"
 
-        return {
+        message = {
             "type": "market_event",
             "elapsed_seconds": elapsed_seconds,
             "name": headlines[target_type],
@@ -192,8 +199,9 @@ class GamePriceManager:
             "category": category,
             "sentiment": "positive" if positive else "negative",
         }
+        return message
 
-    def _publish(self, game_id: str, message: dict[str, Any]) -> None:
+    def _publish(self, game_id: str, message: dict[str, object]) -> None:
         for queue in self._subscribers.get(game_id, set()):
             queue.put_nowait(message)
 

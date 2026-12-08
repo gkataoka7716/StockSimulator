@@ -2,8 +2,8 @@ import asyncio
 
 from fastapi.testclient import TestClient
 
-from app.main import app
 import app.services.game_price_manager as game_price_manager_module
+from app.main import app
 from app.services.confirmation.confirmation_service import save_companies_to_db
 from app.services.game_price_manager import GamePriceManager
 from app.services.game_service import (
@@ -159,10 +159,11 @@ def test_game_price_manager_updates_until_game_duration(monkeypatch) -> None:
     history = get_game_price_history(game_id)
     assert history is not None
     assert history["status"] == "ended"
-    assert all(
-        [point["elapsed_seconds"] for point in stock["history"]] == [0, 3, 6]
-        for stock in history["stocks"]
-    )
+    for stock in history["stocks"]:
+        elapsed_seconds: list[int] = []
+        for point in stock["history"]:
+            elapsed_seconds.append(point["elapsed_seconds"])
+        assert elapsed_seconds == [0, 3, 6]
 
 
 def test_create_companies_performance() -> None:

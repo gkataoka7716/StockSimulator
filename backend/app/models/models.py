@@ -4,7 +4,6 @@ from datetime import datetime, timezone
 from sqlalchemy import (
     Column,
     DateTime,
-    Float,
     ForeignKey,
     Integer,
     String,
@@ -13,25 +12,6 @@ from sqlalchemy import (
 from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
-
-
-class Stock(Base):
-    __tablename__ = "stocks"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(255), nullable=False)
-    code = Column(String(10), nullable=False, unique=True)
-    market = Column(String(50), nullable=False)
-    sector = Column(String(100), nullable=False)
-    industry = Column(String(100), nullable=False)
-
-
-class StockSimulator(Base):
-    __tablename__ = "stock_simulators"
-
-    game_id = Column(Integer, primary_key=True, index=True)
-    companies_ids = Column(String(255), nullable=False)
-    simulator_name = Column(String(255), nullable=False)
 
 
 class Company(Base):
@@ -59,11 +39,6 @@ class Game(Base):
 
     game_companies = relationship(
         "GameCompany",
-        back_populates="game",
-        cascade="all, delete-orphan",
-    )
-    events = relationship(
-        "Event",
         back_populates="game",
         cascade="all, delete-orphan",
     )
@@ -143,17 +118,3 @@ class StockPrice(Base):
     price = Column(Integer, nullable=False)
 
     company = relationship("Company")
-
-
-class Event(Base):
-    __tablename__ = "events"
-
-    id = Column(Integer, primary_key=True, index=True)
-    game_id = Column(String(8), ForeignKey("games.id", ondelete="CASCADE"), nullable=False)
-    name = Column(String(255), nullable=False)
-    target_type = Column(String(50), nullable=False)
-    target = Column(String(255), nullable=False)
-    impact = Column(Float, nullable=False)
-    duration_days = Column(Integer, nullable=False)
-
-    game = relationship("Game", back_populates="events")

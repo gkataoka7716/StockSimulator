@@ -12,5 +12,6 @@ router.include_router(router_game)
 
 @router.get("/health", tags=["health"])
 async def health_check() -> dict[str, str]:
-    return {"status": "ok"}
+    response = {"status": "ok"}
+    return response
 

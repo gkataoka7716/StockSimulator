@@ -21,8 +21,9 @@ async def save_selected_companies(companies: list[int]) -> GameStartResponse:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    return GameStartResponse(
+    response = GameStartResponse(
         game_id=game_id,
         started_at=started_at,
         duration_seconds=GAME_DURATION_SECONDS,
     )
+    return response

@@ -73,10 +73,6 @@ export default async function ConfirmationPage({
       performanceSymbols[
         performanceByCompanyId.get(company.id)?.performance ?? 0
       ] ?? "未生成",
-    news:
-      performanceByCompanyId.get(company.id) === undefined
-        ? "業績・株価未生成"
-        : "業績・株価取得済み",
     performance: performanceByCompanyId.get(company.id)?.performance ?? null,
   }));
   const companyIds =

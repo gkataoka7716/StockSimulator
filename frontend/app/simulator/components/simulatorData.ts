@@ -109,21 +109,3 @@ export const stocks: Stock[] = [
 export const initialVisibleStocks: string[] = [];
 
 export const initialNetAssets = 1_000_000;
-
-export const news = [
-  {
-    category: "好材料",
-    sentiment: "positive",
-    headline: "AI関連企業の業績が市場予想を上回る",
-  },
-  {
-    category: "好材料",
-    sentiment: "positive",
-    headline: "米国の利下げ観測で株式市場に買い",
-  },
-  {
-    category: "懸念材料",
-    sentiment: "negative",
-    headline: "原材料価格の上昇が企業利益を圧迫",
-  },
-];

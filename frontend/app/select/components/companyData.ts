@@ -6,7 +6,6 @@ export type Company = {
   industry: string;
   subindustry: string;
   trend: string;
-  news: string;
   performance: number | null;
 };
 

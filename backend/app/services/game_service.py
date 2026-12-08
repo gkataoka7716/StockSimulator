@@ -26,11 +26,11 @@ def get_game_price_history(game_id: str) -> dict[str, object] | None:
                 }
             )
 
-    stocks = [
-        {"company_id": company_id, "history": history}
-        for company_id, history in history_by_company.items()
-    ]
-    return {"type": "history", "status": game.status, "stocks": stocks}
+    stocks: list[dict[str, object]] = []
+    for company_id, history in history_by_company.items():
+        stocks.append({"company_id": company_id, "history": history})
+    response = {"type": "history", "status": game.status, "stocks": stocks}
+    return response
 
 
 def update_game_stock_prices(
@@ -126,11 +126,12 @@ def update_game_stock_prices(
 
         session.commit()
 
-    return {
+    response = {
         "type": "tick",
         "elapsed_seconds": elapsed_seconds,
         "stocks": updated_stocks,
     }
+    return response
 
 
 def end_game(game_id: str) -> bool:
