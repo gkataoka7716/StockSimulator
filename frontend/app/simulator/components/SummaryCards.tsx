@@ -1,19 +1,28 @@
-import { portfolioSummary } from "./simulatorData";
+type SummaryCardsProps = {
+  netAssets: number;
+  profitLoss: number;
+};
 
-const metrics = [
-  {
-    label: "総資産",
-    value: `¥${portfolioSummary.netAssets.toLocaleString("ja-JP")}`,
-    icon: "coins",
-  },
-  {
-    label: "損益",
-    value: `${portfolioSummary.profitLoss > 0 ? "+" : portfolioSummary.profitLoss < 0 ? "-" : ""}¥${Math.abs(portfolioSummary.profitLoss).toLocaleString("ja-JP")}`,
-    icon: "trend",
-  },
-];
+export default function SummaryCards({
+  netAssets,
+  profitLoss,
+}: SummaryCardsProps) {
+  const formattedProfitLoss = `${profitLoss > 0 ? "+" : profitLoss < 0 ? "-" : ""}¥${Math.abs(
+    Math.round(profitLoss),
+  ).toLocaleString("ja-JP")}`;
+  const metrics = [
+    {
+      label: "総資産",
+      value: `¥${Math.round(netAssets).toLocaleString("ja-JP")}`,
+      icon: "coins",
+    },
+    {
+      label: "損益",
+      value: formattedProfitLoss,
+      icon: "trend",
+    },
+  ];
 
-export default function SummaryCards() {
   return (
     <section
       className="grid grid-cols-3 gap-[10px] max-[620px]:grid-cols-1"

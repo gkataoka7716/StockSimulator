@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -24,3 +26,9 @@ class CompanyPerformanceResponse(BaseModel):
 
 class CompaniesPerformanceResponse(BaseModel):
     companies: list[CompanyPerformanceResponse]
+
+
+class GameStartResponse(BaseModel):
+    game_id: str
+    started_at: datetime
+    duration_seconds: int

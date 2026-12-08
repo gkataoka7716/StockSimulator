@@ -87,6 +87,38 @@ class GameCompany(Base):
     company = relationship("Company", back_populates="game_companies")
 
 
+class GameStockPrice(Base):
+    __tablename__ = "game_stock_prices"
+    __table_args__ = (
+        UniqueConstraint(
+            "game_id",
+            "company_id",
+            "elapsed_seconds",
+            name="uq_game_stock_prices_game_company_elapsed",
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    game_id = Column(
+        String(8),
+        ForeignKey("games.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    company_id = Column(
+        Integer,
+        ForeignKey("companies.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    elapsed_seconds = Column(Integer, nullable=False)
+    price = Column(Integer, nullable=False)
+    recorded_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
+
+
 class CompanyPerformance(Base):
     __tablename__ = "company_performance"
 

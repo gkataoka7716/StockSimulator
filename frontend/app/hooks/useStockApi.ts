@@ -9,6 +9,49 @@ type CompaniesResponse = {
   companies: ApiCompany[];
 };
 
+export type GameStarted = {
+  game_id: string;
+  started_at: string;
+  duration_seconds: number;
+};
+
+export type StockPricePoint = {
+  elapsed_seconds: number;
+  price: number;
+};
+
+export type MarketEvent = {
+  type: "market_event";
+  elapsed_seconds: number;
+  name: string;
+  target_type: "company" | "industry" | "subindustry";
+  target: string;
+  impact: number;
+  duration_seconds: number;
+  category: string;
+  sentiment: "positive" | "negative";
+};
+
+export type GamePriceMessage =
+  | {
+      type: "history";
+      status: "running" | "ended";
+      stocks: {
+        company_id: number;
+        history: StockPricePoint[];
+      }[];
+    }
+  | {
+      type: "tick";
+      elapsed_seconds: number;
+      stocks: {
+        company_id: number;
+        price: number;
+      }[];
+    }
+  | MarketEvent
+  | { type: "ended" };
+
 type RandomCompaniesResponse = {
   companies_id: number[];
 };
@@ -56,7 +99,7 @@ export async function getRandomCompanies(count = 10): Promise<number[]> {
 
 export async function saveSelectedCompanies(
   companyIds: number[],
-): Promise<void> {
+): Promise<GameStarted> {
   const response = await fetch(
     `${API_BASE_URL}/api/v0/confirmation/selected/companies`,
     {
@@ -69,6 +112,35 @@ export async function saveSelectedCompanies(
     const payload = (await response.json()) as ErrorResponse;
     throw new Error(payload.detail ?? "選択企業を保存できませんでした。");
   }
+  return (await response.json()) as GameStarted;
+}
+
+export async function endGame(gameId: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/v0/games/${gameId}/end`, {
+    method: "POST",
+  });
+  if (!response.ok) {
+    const payload = (await response.json()) as ErrorResponse;
+    throw new Error(payload.detail ?? "ゲームを終了できませんでした。");
+  }
+}
+
+export function connectToGame(
+  gameId: string,
+  onMessage: (message: GamePriceMessage) => void,
+  onOpen: () => void,
+  onClose: () => void,
+  onError: () => void,
+): WebSocket {
+  const websocketUrl = API_BASE_URL.replace(/^http/, "ws");
+  const socket = new WebSocket(`${websocketUrl}/api/v0/games/${gameId}/ws`);
+  socket.addEventListener("message", (event: MessageEvent<string>) => {
+    onMessage(JSON.parse(event.data) as GamePriceMessage);
+  });
+  socket.addEventListener("open", onOpen);
+  socket.addEventListener("close", onClose);
+  socket.addEventListener("error", onError);
+  return socket;
 }
 
 export async function createCompaniesPerformance(

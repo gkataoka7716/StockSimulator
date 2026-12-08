@@ -17,8 +17,14 @@ export default function StartGameButton({ companyIds }: StartGameButtonProps) {
     setSaving(true);
     setError("");
     try {
-      await saveSelectedCompanies(companyIds);
-      router.push(`/simulator?companies=${companyIds.join(",")}`);
+      const game = await saveSelectedCompanies(companyIds);
+      const searchParams = new URLSearchParams({
+        game: game.game_id,
+        startedAt: game.started_at,
+        duration: String(game.duration_seconds),
+        companies: companyIds.join(","),
+      });
+      router.push(`/simulator?${searchParams.toString()}`);
     } catch (saveError) {
       setError(
         saveError instanceof Error

@@ -1,23 +1,21 @@
 import uuid
+from datetime import datetime, timezone
 
 from sqlalchemy.exc import IntegrityError
 
 from app.const.companies import COMPANIES
 from app.core.database import SessionLocal, engine
-from app.models.models import Base, Company, Game, GameCompany
+from app.models.models import Base, Company, Game, GameCompany, GameStockPrice, StockPrice
+from app.services.home.company_service import get_performance_and_stock_prices
 
 
-def _create_game_id() -> str:
-    game_id = uuid.uuid4().hex[:8].upper()
-    return game_id
-
-
-def _save_db(game_id: str, companies: list[int]) -> bool:
+def _save_db(game_id: str, companies: list[int]) -> datetime:
     if len(companies) != 10:
         raise ValueError("企業は10社選択してください")
     if len(set(companies)) != 10:
         raise ValueError("企業IDが重複しています")
 
+    get_performance_and_stock_prices(companies)
     Base.metadata.create_all(bind=engine)
 
     with SessionLocal() as session:
@@ -57,22 +55,40 @@ def _save_db(game_id: str, companies: list[int]) -> bool:
             game = Game(
                 id=game_id,
                 name=f"Game-{game_id}",
-                status="created",
+                status="running",
+                created_at=datetime.now(timezone.utc),
             )
             session.add(game)
             session.flush()
 
+            prices_by_company_id = {
+                row.company_id: row.price
+                for row in session.query(StockPrice)
+                .filter(StockPrice.company_id.in_(companies))
+                .all()
+            }
+            if len(prices_by_company_id) != len(companies):
+                raise ValueError("株価を初期化できませんでした")
+
             game_companies: list[GameCompany] = []
+            initial_prices: list[GameStockPrice] = []
             for company_id in companies:
-                game_company = GameCompany(
-                    game_id=game_id,
-                    company_id=company_id,
+                game_companies.append(
+                    GameCompany(game_id=game_id, company_id=company_id)
                 )
-                game_companies.append(game_company)
+                initial_prices.append(
+                    GameStockPrice(
+                        game_id=game_id,
+                        company_id=company_id,
+                        elapsed_seconds=0,
+                        price=prices_by_company_id[company_id],
+                    )
+                )
             session.add_all(game_companies)
+            session.add_all(initial_prices)
+            started_at = game.created_at
             session.commit()
-            is_saved = True
-            return is_saved
+            return started_at
         except IntegrityError:
             session.rollback()
             raise ValueError("ゲームIDが重複しています")
@@ -81,7 +97,13 @@ def _save_db(game_id: str, companies: list[int]) -> bool:
             raise
 
 
-def save_companies_to_db(companies: list[int]) -> bool:
-    game_id = _create_game_id()
-    is_saved = _save_db(game_id, companies)
-    return is_saved
+def save_companies_to_db(companies: list[int]) -> tuple[str, datetime]:
+    for _ in range(3):
+        game_id = uuid.uuid4().hex[:8].upper()
+        try:
+            started_at = _save_db(game_id, companies)
+            return game_id, started_at
+        except ValueError as exc:
+            if str(exc) != "ゲームIDが重複しています":
+                raise
+    raise ValueError("ゲームを作成できませんでした")
